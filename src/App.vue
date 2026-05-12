@@ -49,6 +49,18 @@ function fillForm(user: User) {
   clearMessages()
 }
 
+function normalizeUsers(data: unknown): User[] {
+  if (Array.isArray(data)) {
+    return data
+  }
+
+  if (data && typeof data === 'object' && 'users' in data && Array.isArray(data.users)) {
+    return data.users
+  }
+
+  return []
+}
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     headers: {
@@ -76,10 +88,16 @@ async function getUsers() {
 
   try {
     const res = await fetch(API_URL)
+
+    if (!res.ok) {
+      const detail = await res.text()
+      throw new Error(detail || `Request failed with status ${res.status}`)
+    }
+
     const data = await res.json()
 
     console.log(data)
-    users.value = data
+    users.value = normalizeUsers(data)
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Could not load users.'
   } finally {
@@ -262,10 +280,7 @@ onMounted(getUsers)
       </form>
 
       <div class="table-wrap">
-        <p v-if="loading && users.length === 0" class="empty-state">Loading users...</p>
-        <p v-else-if="users.length === 0" class="empty-state">No users found.</p>
-
-        <table v-else class="users-table">
+        <table class="users-table">
           <thead>
             <tr>
               <th>ID</th>
@@ -276,24 +291,34 @@ onMounted(getUsers)
           </thead>
 
           <tbody>
-            <tr v-for="user in users" :key="String(getUserId(user) ?? user.email ?? user.name)">
-              <td>{{ getUserId(user) ?? '-' }}</td>
-              <td>{{ user.name || 'Unnamed user' }}</td>
-              <td>{{ user.email || 'No email' }}</td>
-              <td>
-                <div class="row-actions">
-                  <button class="secondary-button" type="button" @click="loadUser(user)">Edit</button>
-                  <button
-                    class="danger-button"
-                    type="button"
-                    :disabled="deletingId === getUserId(user)"
-                    @click="deleteUser(user)"
-                  >
-                    {{ deletingId === getUserId(user) ? 'Deleting...' : 'Delete' }}
-                  </button>
-                </div>
-              </td>
+            <tr v-if="loading && users.length === 0">
+              <td class="empty-row" colspan="4">Loading users...</td>
             </tr>
+
+            <tr v-else-if="users.length === 0">
+              <td class="empty-row" colspan="4">No users found.</td>
+            </tr>
+
+            <template v-else>
+              <tr v-for="user in users" :key="String(getUserId(user) ?? user.email ?? user.name)">
+                <td>{{ getUserId(user) ?? '-' }}</td>
+                <td>{{ user.name || 'Unnamed user' }}</td>
+                <td>{{ user.email || 'No email' }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="secondary-button" type="button" @click="loadUser(user)">Edit</button>
+                    <button
+                      class="danger-button"
+                      type="button"
+                      :disabled="deletingId === getUserId(user)"
+                      @click="deleteUser(user)"
+                    >
+                      {{ deletingId === getUserId(user) ? 'Deleting...' : 'Delete' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>

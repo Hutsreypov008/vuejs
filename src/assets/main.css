@@ -185,6 +185,12 @@ h2 {
   text-align: center;
 }
 
+.users-table .empty-row {
+  padding: 28px 14px;
+  color: #64748b;
+  text-align: center;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
