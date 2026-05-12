@@ -6,7 +6,6 @@ type User = {
   _id?: number | string
   name?: string
   email?: string
-  phone?: string
   [key: string]: unknown
 }
 
@@ -23,7 +22,6 @@ const successMessage = ref('')
 const form = reactive({
   name: '',
   email: '',
-  phone: '',
 })
 
 const isEditing = computed(() => Boolean(getUserId(selectedUser.value)))
@@ -36,7 +34,6 @@ function resetForm() {
   selectedUser.value = null
   form.name = ''
   form.email = ''
-  form.phone = ''
   clearMessages()
 }
 
@@ -49,7 +46,6 @@ function fillForm(user: User) {
   selectedUser.value = user
   form.name = String(user.name ?? '')
   form.email = String(user.email ?? '')
-  form.phone = String(user.phone ?? '')
   clearMessages()
 }
 
@@ -112,7 +108,6 @@ async function saveUser() {
   const payload = {
     name: form.name.trim(),
     email: form.email.trim(),
-    phone: form.phone.trim(),
   }
 
   if (!payload.name || !payload.email) {
@@ -214,11 +209,6 @@ onMounted(loadUsers)
         <label>
           Email
           <input v-model="form.email" type="email" placeholder="jane@example.com" autocomplete="email" />
-        </label>
-
-        <label>
-          Phone
-          <input v-model="form.phone" type="tel" placeholder="+855 12 345 678" autocomplete="tel" />
         </label>
 
         <button class="primary-button" type="submit" :disabled="saving">
