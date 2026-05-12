@@ -194,55 +194,71 @@ onMounted(loadUsers)
     <p v-if="errorMessage" class="message error">{{ errorMessage }}</p>
     <p v-if="successMessage" class="message success">{{ successMessage }}</p>
 
-    <section class="content-grid">
-      <form class="panel user-form" @submit.prevent="saveUser">
+    <section class="panel">
+      <form class="table-form" @submit.prevent="saveUser">
         <div class="panel-heading">
-          <h2>{{ isEditing ? 'Edit user' : 'Create user' }}</h2>
-          <button v-if="isEditing" class="text-button" type="button" @click="resetForm">Cancel</button>
-        </div>
-
-        <label>
-          Name
-          <input v-model="form.name" type="text" placeholder="Jane Doe" autocomplete="name" />
-        </label>
-
-        <label>
-          Email
-          <input v-model="form.email" type="email" placeholder="jane@example.com" autocomplete="email" />
-        </label>
-
-        <button class="primary-button" type="submit" :disabled="saving">
-          {{ saving ? 'Saving...' : isEditing ? 'Update user' : 'Create user' }}
-        </button>
-      </form>
-
-      <section class="panel">
-        <div class="panel-heading">
-          <h2>All users</h2>
+          <h2>{{ isEditing ? 'Update user' : 'Create user' }}</h2>
           <span>{{ users.length }} total</span>
         </div>
 
+        <div class="form-row">
+          <label>
+            Name
+            <input v-model="form.name" type="text" placeholder="Jane Doe" autocomplete="name" />
+          </label>
+
+          <label>
+            Email
+            <input v-model="form.email" type="email" placeholder="jane@example.com" autocomplete="email" />
+          </label>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit" :disabled="saving">
+              {{ saving ? 'Saving...' : isEditing ? 'Update' : 'Create' }}
+            </button>
+            <button v-if="isEditing" class="secondary-button" type="button" @click="resetForm">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="table-wrap">
         <p v-if="loading && users.length === 0" class="empty-state">Loading users...</p>
         <p v-else-if="users.length === 0" class="empty-state">No users found.</p>
 
-        <ul v-else class="user-list">
-          <li v-for="user in users" :key="String(getUserId(user) ?? user.email ?? user.name)">
-            <button class="user-summary" type="button" @click="loadUser(user)">
-              <strong>{{ user.name || 'Unnamed user' }}</strong>
-              <span>{{ user.email || 'No email' }}</span>
-            </button>
+        <table v-else class="users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Action</th>
+            </tr>
+          </thead>
 
-            <button
-              class="danger-button"
-              type="button"
-              :disabled="deletingId === getUserId(user)"
-              @click="deleteUser(user)"
-            >
-              {{ deletingId === getUserId(user) ? 'Deleting...' : 'Delete' }}
-            </button>
-          </li>
-        </ul>
-      </section>
+          <tbody>
+            <tr v-for="user in users" :key="String(getUserId(user) ?? user.email ?? user.name)">
+              <td>{{ getUserId(user) ?? '-' }}</td>
+              <td>{{ user.name || 'Unnamed user' }}</td>
+              <td>{{ user.email || 'No email' }}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="secondary-button" type="button" @click="loadUser(user)">Edit</button>
+                  <button
+                    class="danger-button"
+                    type="button"
+                    :disabled="deletingId === getUserId(user)"
+                    @click="deleteUser(user)"
+                  >
+                    {{ deletingId === getUserId(user) ? 'Deleting...' : 'Delete' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 </template>
