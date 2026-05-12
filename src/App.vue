@@ -108,6 +108,26 @@ async function loadUser(user: User) {
   }
 }
 
+async function createUser(payload: { name: string; email: string }) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+
+  if (!res.ok) {
+    const detail = await res.text()
+    throw new Error(detail || `Request failed with status ${res.status}`)
+  }
+
+  const data = await res.json()
+  console.log(data)
+
+  return data
+}
+
 async function saveUser() {
   const payload = {
     name: form.name.trim(),
@@ -133,10 +153,7 @@ async function saveUser() {
       })
       successMessage.value = 'User updated.'
     } else {
-      await request<User>(API_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      })
+      await createUser(payload)
       successMessage.value = 'User created.'
     }
 
