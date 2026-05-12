@@ -70,12 +70,16 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   return response.json()
 }
 
-async function loadUsers() {
+async function getUsers() {
   loading.value = true
   clearMessages()
 
   try {
-    users.value = await request<User[]>(API_URL)
+    const res = await fetch(API_URL)
+    const data = await res.json()
+
+    console.log(data)
+    users.value = data
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Could not load users.'
   } finally {
@@ -137,7 +141,7 @@ async function saveUser() {
     }
 
     resetForm()
-    await loadUsers()
+    await getUsers()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Could not save user.'
   } finally {
@@ -167,7 +171,7 @@ async function deleteUser(user: User) {
     }
 
     successMessage.value = 'User deleted.'
-    await loadUsers()
+    await getUsers()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Could not delete user.'
   } finally {
@@ -175,7 +179,7 @@ async function deleteUser(user: User) {
   }
 }
 
-onMounted(loadUsers)
+onMounted(getUsers)
 </script>
 
 <template>
@@ -186,7 +190,7 @@ onMounted(loadUsers)
         <h1>User Manager</h1>
       </div>
 
-      <button class="secondary-button" type="button" :disabled="loading" @click="loadUsers">
+      <button class="secondary-button" type="button" :disabled="loading" @click="getUsers">
         {{ loading ? 'Loading...' : 'Refresh' }}
       </button>
     </section>
